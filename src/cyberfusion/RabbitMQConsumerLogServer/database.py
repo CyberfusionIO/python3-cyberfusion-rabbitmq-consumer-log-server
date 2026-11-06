@@ -2,7 +2,7 @@ import functools
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import Engine, ForeignKey, MetaData
+from sqlalchemy import Engine, ForeignKey, Index, MetaData
 from cyberfusion.RabbitMQConsumerLogServer.settings import settings
 from sqlalchemy import create_engine, Integer, String
 from sqlalchemy.dialects.mysql import DATETIME, LONGTEXT
@@ -48,6 +48,24 @@ class RPCRequestLog(BaseModel):
     """RPC request log model."""
 
     __tablename__ = "rpc_requests_logs"
+
+    __table_args__ = (
+        Index(
+            "ix_rpc_requests_logs_virtual_host_name_created_at",
+            "virtual_host_name",
+            "created_at",
+        ),
+        Index(
+            "ix_rpc_requests_logs_exchange_name_created_at",
+            "exchange_name",
+            "created_at",
+        ),
+        Index(
+            "ix_rpc_requests_logs_queue_name_created_at",
+            "queue_name",
+            "created_at",
+        ),
+    )
 
     correlation_id: Mapped[str] = mapped_column(String(length=36), unique=True)
     request_payload: Mapped[str] = mapped_column(LONGTEXT)

@@ -1,5 +1,5 @@
 from fastapi import Query
-from typing import Any
+from typing import Any, Optional
 from fastapi import Depends, HTTPException
 from pydantic import UUID4
 from sqlalchemy.orm import Session
@@ -19,9 +19,24 @@ from cyberfusion.RabbitMQConsumerLogServer.settings import settings
 
 DEFAULT_LIMIT = 20
 
+FILTER_COLUMNS = ["virtual_host_name", "exchange_name", "queue_name"]
+
 router = APIRouter(dependencies=[Depends(validate_credentials)])
 
 views = Jinja2Templates(directory=settings.views_directory)
+
+
+def get_distinct_values(database_session: Session, column: str) -> list[str]:
+    """Get distinct values of RPC request log column, for filter dropdown."""
+    attribute = getattr(database.RPCRequestLog, column)
+
+    return [
+        value
+        for (value,) in database_session.query(attribute)
+        .distinct()
+        .order_by(attribute)
+        .all()
+    ]
 
 
 @router.get(  # type: ignore[untyped-decorator]
@@ -42,9 +57,27 @@ def rpc_requests_overview(
     offset: int = Query(
         default=0,
     ),
+    virtual_host_name: Optional[str] = Query(default=None),
+    exchange_name: Optional[str] = Query(default=None),
+    queue_name: Optional[str] = Query(default=None),
 ) -> Any:
+    filters = {
+        key: value
+        for key, value in {
+            "virtual_host_name": virtual_host_name,
+            "exchange_name": exchange_name,
+            "queue_name": queue_name,
+        }.items()
+        # Empty value means 'all' (dropdown default)
+        if value
+    }
+
+    rpc_requests_query = database_session.query(database.RPCRequestLog).filter_by(
+        **filters
+    )
+
     rpc_requests_database_models = (
-        database_session.query(database.RPCRequestLog)
+        rpc_requests_query
         # Order by ID as well, so that logs created at the same time are
         # still returned in a stable order (which pagination depends on)
         .order_by(
@@ -91,11 +124,14 @@ def rpc_requests_overview(
                 rpc_response.correlation_id: rpc_response
                 for rpc_response in rpc_responses_pydantic_models
             },
-            "total_rpc_requests": database_session.query(
-                database.RPCRequestLog
-            ).count(),
+            "total_rpc_requests": rpc_requests_query.count(),
             "offset": offset,
             "limit": limit,
+            "filters": filters,
+            "filter_options": {
+                column: get_distinct_values(database_session, column)
+                for column in FILTER_COLUMNS
+            },
         },
     )
 

@@ -17,6 +17,27 @@
     <div class="container">
         <h1>RPC Requests Overview</h1>
 
+        <!-- Filters -->
+        {% set filter_labels = {"virtual_host_name": "Virtual Host", "exchange_name": "Exchange", "queue_name": "Queue"} %}
+        <form class="filters" method="get" action="{{ url_for('rpc_requests_overview') }}">
+            {% for column, label in filter_labels.items() %}
+                <label>
+                    {{ label }}
+                    <select name="{{ column }}" onchange="this.form.submit()">
+                        <option value="">All</option>
+                        {% for value in filter_options[column] %}
+                            <option value="{{ value }}" {% if filters.get(column) == value %}selected{% endif %}>{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endfor %}
+            <input type="hidden" name="limit" value="{{ limit }}">
+            <noscript><button type="submit">Filter</button></noscript>
+            {% if filters %}
+                <a class="pagination-link" href="{{ url_for('rpc_requests_overview') }}?limit={{ limit }}">Clear filters</a>
+            {% endif %}
+        </form>
+
         <!-- Pagination Information -->
         <div class="pagination-info">
             <p>
@@ -79,10 +100,10 @@
         <!-- Pagination Controls -->
         <div class="pagination-controls">
             {% if offset > 0 %}
-                <a href="{{ url_for('rpc_requests_overview') }}?offset={{ offset - limit }}&limit={{ limit }}" class="pagination-link">Previous</a>
+                <a href="{{ url_for('rpc_requests_overview') }}?{{ dict(filters, offset=offset - limit, limit=limit) | urlencode }}" class="pagination-link">Previous</a>
             {% endif %}
             {% if offset + limit < total_rpc_requests %}
-                <a href="{{ url_for('rpc_requests_overview') }}?offset={{ offset + limit }}&limit={{ limit }}" class="pagination-link">Next</a>
+                <a href="{{ url_for('rpc_requests_overview') }}?{{ dict(filters, offset=offset + limit, limit=limit) | urlencode }}" class="pagination-link">Next</a>
             {% endif %}
         </div>
 
