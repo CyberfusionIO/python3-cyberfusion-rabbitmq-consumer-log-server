@@ -245,3 +245,28 @@ tbody tr:hover {
     overflow: visible;
     text-overflow: clip;
 }
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.filters label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #555;
+}
+
+.filters select {
+    margin-top: 0.25rem;
+    padding: 0.4rem;
+    font-size: 0.9rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    min-width: 12rem;
+}
