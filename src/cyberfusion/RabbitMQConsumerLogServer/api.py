@@ -65,7 +65,7 @@ def log_rpc_request(
         },
         status.HTTP_400_BAD_REQUEST: {
             "model": pydantic_models.APIDetailMessage,
-            "description": "No RPC response with correlation ID",
+            "description": "No RPC request with correlation ID",
         },
         status.HTTP_401_UNAUTHORIZED: {
             "model": pydantic_models.APIDetailMessage,
@@ -86,7 +86,7 @@ def log_rpc_response(
     if not rpc_request:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"No RPC response with correlation ID {body.correlation_id}",
+            detail=f"No RPC request with correlation ID {body.correlation_id}",
         )
 
     object_ = database.RPCResponseLog(
