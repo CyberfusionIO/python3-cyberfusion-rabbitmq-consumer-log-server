@@ -1,3 +1,9 @@
+python3-cyberfusion-rabbitmq-consumer-log-server (2.1.1) UNRELEASED; urgency=medium
+
+  * Fix referring to 'RPC response' in error message
+
+ -- William Edwards <wedwards@cyberfusion.nl>  Sun, 13 Dec 2026 12:23:00 +0000
+
 python3-cyberfusion-rabbitmq-consumer-log-server (2.1) unstable; urgency=medium
 
   * Add virtual host, exchange and queue filters to RPC requests overview

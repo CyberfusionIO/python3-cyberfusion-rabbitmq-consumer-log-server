@@ -46,6 +46,6 @@ def test_create_rpc_response_missing_rpc_request(
     )
 
     assert response.json() == {
-        "detail": f"No RPC response with correlation ID {correlation_id}"
+        "detail": f"No RPC request with correlation ID {correlation_id}"
     }
     assert response.status_code == 400
