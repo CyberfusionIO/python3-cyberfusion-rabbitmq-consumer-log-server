@@ -31,6 +31,14 @@
                     </select>
                 </label>
             {% endfor %}
+            <label>
+                Status
+                <select name="success" onchange="this.form.submit()">
+                    <option value="">All</option>
+                    <option value="true" {% if filters.get("success") == "true" %}selected{% endif %}>Success</option>
+                    <option value="false" {% if filters.get("success") == "false" %}selected{% endif %}>Error</option>
+                </select>
+            </label>
             <input type="hidden" name="limit" value="{{ limit }}">
             <noscript><button type="submit">Filter</button></noscript>
             {% if filters %}

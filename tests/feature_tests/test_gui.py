@@ -123,6 +123,51 @@ def test_get_rpc_requests_overview_filter(
         correlation_id for correlation_id, row_value in rows if row_value == value
     ]
 
+    assert matching_correlation_ids
+
+    for correlation_id, _ in rows:
+        if correlation_id in matching_correlation_ids[:20]:
+            assert correlation_id in response.text
+        else:
+            assert correlation_id not in response.text
+
+    assert f"({len(matching_correlation_ids)} total)" in response.text
+
+
+@pytest.mark.parametrize("success", [True, False])
+def test_get_rpc_requests_overview_filter_success(
+    test_client: TestClient,
+    rpc_request_logs: List[database.RPCRequestLog],
+    rpc_response_logs: List[database.RPCResponseLog],
+    success: bool,
+) -> None:
+    successes = {
+        rpc_response_log.correlation_id: rpc_response_log.success
+        for rpc_response_log in rpc_response_logs
+    }
+
+    rows = [
+        (
+            rpc_request_log.correlation_id,
+            successes[rpc_request_log.correlation_id],
+        )
+        for rpc_request_log in rpc_request_logs
+    ]
+
+    response = test_client.get(
+        "/rpc-requests",
+        params={"success": str(success).lower(), "limit": 20},
+        auth=("ignored", settings.gui_password),
+    )
+
+    assert response.status_code == 200
+
+    matching_correlation_ids = [
+        correlation_id for correlation_id, row_value in rows if row_value is success
+    ]
+
+    assert matching_correlation_ids
+
     for correlation_id, _ in rows:
         if correlation_id in matching_correlation_ids[:20]:
             assert correlation_id in response.text
@@ -137,7 +182,12 @@ def test_get_rpc_requests_overview_filter_empty_means_all(
 ) -> None:
     response = test_client.get(
         "/rpc-requests",
-        params={"virtual_host_name": "", "exchange_name": "", "queue_name": ""},
+        params={
+            "virtual_host_name": "",
+            "exchange_name": "",
+            "queue_name": "",
+            "success": "",
+        },
         auth=("ignored", settings.gui_password),
     )
 
