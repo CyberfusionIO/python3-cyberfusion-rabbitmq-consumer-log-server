@@ -1,3 +1,5 @@
+import json
+import pytest
 from cyberfusion.RabbitMQConsumerLogServer.database import RPCResponseLog
 from cyberfusion.RabbitMQConsumerLogServer.settings import settings
 from fastapi.testclient import TestClient
@@ -109,3 +111,26 @@ def test_get_rpc_request_detail_not_exists(
     )
 
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize("success, status", [(True, "Success"), (False, "Error")])
+def test_get_rpc_request_detail_status(
+    test_client: TestClient,
+    rpc_request_logs: List[database.RPCRequestLog],
+    rpc_response_logs: List[database.RPCResponseLog],
+    success: bool,
+    status: str,
+) -> None:
+    rpc_response_log = [
+        x
+        for x in rpc_response_logs
+        if json.loads(x.response_payload)["success"] is success
+    ][0]
+
+    response = test_client.get(
+        "/rpc-requests/" + rpc_response_log.correlation_id,
+        auth=("ignored", settings.gui_password),
+    )
+
+    assert response.status_code == 200
+    assert f"Status: {status}" in response.text

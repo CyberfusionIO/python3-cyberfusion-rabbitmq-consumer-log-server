@@ -1,6 +1,7 @@
 python3-cyberfusion-rabbitmq-consumer-log-server (2.1.1) UNRELEASED; urgency=medium
 
   * Fix referring to 'RPC response' in error message
+  * Base RPC response status on 'success' in response payload instead of traceback
 
  -- William Edwards <wedwards@cyberfusion.nl>  Sun, 13 Dec 2026 12:23:00 +0000
 
