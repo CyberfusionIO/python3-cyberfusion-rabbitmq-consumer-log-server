@@ -42,5 +42,6 @@ class RPCRequestLogDatabase(PydanticModel):
 class RPCResponseLogDatabase(PydanticModel):
     correlation_id: UUID4
     response_payload: Json
+    success: bool
     traceback: Optional[str]
     created_at: datetime

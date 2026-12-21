@@ -90,9 +90,12 @@ def seed_rpc_response_logs(
     result = []
 
     for rpc_request_log in rpc_request_logs:
+        response_payload = generate_fake_rpc_response()
+
         rpc_response_log = database.RPCResponseLog(
             correlation_id=rpc_request_log.correlation_id,
-            response_payload=json.dumps(generate_fake_rpc_response()),
+            response_payload=json.dumps(response_payload),
+            success=response_payload["success"],
             traceback=random.choice(tracebacks + [None]),
         )
 

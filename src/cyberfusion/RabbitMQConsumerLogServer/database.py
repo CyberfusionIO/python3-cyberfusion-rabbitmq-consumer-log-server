@@ -4,7 +4,7 @@ from typing import Optional
 
 from sqlalchemy import Engine, ForeignKey, Index, MetaData
 from cyberfusion.RabbitMQConsumerLogServer.settings import settings
-from sqlalchemy import create_engine, Integer, String
+from sqlalchemy import Boolean, create_engine, Integer, String
 from sqlalchemy.dialects.mysql import DATETIME, LONGTEXT
 from sqlalchemy.orm import Session, sessionmaker, DeclarativeBase, mapped_column, Mapped
 
@@ -88,4 +88,5 @@ class RPCResponseLog(BaseModel):
         nullable=False,
     )
     response_payload: Mapped[str] = mapped_column(LONGTEXT)
+    success: Mapped[bool] = mapped_column(Boolean)
     traceback: Mapped[Optional[str]] = mapped_column(LONGTEXT)
