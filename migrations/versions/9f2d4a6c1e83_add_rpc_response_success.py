@@ -19,23 +19,7 @@ depends_on = None
 
 def upgrade() -> None:
     op.add_column(
-        "rpc_responses_logs",
-        sa.Column("success", sa.Boolean(), nullable=False, server_default=sa.false()),
-    )
-
-    # Payloads without boolean 'success' stay false, matching the API
-    op.execute(
-        "UPDATE rpc_responses_logs SET success = IFNULL("
-        "JSON_TYPE(JSON_EXTRACT(response_payload, '$.success')) = 'BOOLEAN' "
-        "AND JSON_EXTRACT(response_payload, '$.success') = true, 0)"
-    )
-
-    op.alter_column(
-        "rpc_responses_logs",
-        "success",
-        existing_type=sa.Boolean(),
-        existing_nullable=False,
-        server_default=None,
+        "rpc_responses_logs", sa.Column("success", sa.Boolean(), nullable=True)
     )
 
 
