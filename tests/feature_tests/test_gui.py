@@ -137,7 +137,12 @@ def test_get_rpc_requests_overview_filter_empty_means_all(
 ) -> None:
     response = test_client.get(
         "/rpc-requests",
-        params={"virtual_host_name": "", "exchange_name": "", "queue_name": ""},
+        params={
+            "virtual_host_name": "",
+            "exchange_name": "",
+            "queue_name": "",
+            "success": "",
+        },
         auth=("ignored", settings.gui_password),
     )
 
@@ -192,3 +197,41 @@ def test_get_rpc_requests_overview_filter_kept_in_pagination(
     assert response.status_code == 200
     assert "virtual_host_name=filtered&amp;offset=0&amp;limit=1" in response.text
     assert "virtual_host_name=filtered&amp;offset=2&amp;limit=1" in response.text
+
+
+@pytest.mark.parametrize("success", [True, False])
+def test_get_rpc_requests_overview_filter_success(
+    test_client: TestClient,
+    rpc_request_logs: List[database.RPCRequestLog],
+    rpc_response_logs: List[database.RPCResponseLog],
+    success: bool,
+) -> None:
+    matching_correlation_ids = {
+        x.correlation_id for x in rpc_response_logs if x.success is success
+    }
+    correlation_ids = [x.correlation_id for x in rpc_request_logs]
+
+    response = test_client.get(
+        "/rpc-requests",
+        params={"success": str(success).lower(), "limit": 20},
+        auth=("ignored", settings.gui_password),
+    )
+
+    assert response.status_code == 200
+    assert f"({len(matching_correlation_ids)} total)" in response.text
+
+    for correlation_id in correlation_ids:
+        if correlation_id not in matching_correlation_ids:
+            assert correlation_id not in response.text
+
+
+def test_get_rpc_requests_overview_filter_success_invalid(
+    test_client: TestClient,
+) -> None:
+    response = test_client.get(
+        "/rpc-requests",
+        params={"success": "yes"},
+        auth=("ignored", settings.gui_password),
+    )
+
+    assert response.status_code == 422

@@ -60,6 +60,7 @@ def rpc_requests_overview(
     virtual_host_name: Optional[str] = Query(default=None),
     exchange_name: Optional[str] = Query(default=None),
     queue_name: Optional[str] = Query(default=None),
+    success: Optional[str] = Query(default=None, pattern="^(true|false)?$"),
 ) -> Any:
     filters = {
         key: value
@@ -67,14 +68,21 @@ def rpc_requests_overview(
             "virtual_host_name": virtual_host_name,
             "exchange_name": exchange_name,
             "queue_name": queue_name,
+            "success": success,
         }.items()
         # Empty value means 'all' (dropdown default)
         if value
     }
 
     rpc_requests_query = database_session.query(database.RPCRequestLog).filter_by(
-        **filters
+        **{key: value for key, value in filters.items() if key in FILTER_COLUMNS}
     )
+
+    # Success is on RPC response, so RPC requests without one never match
+    if success:
+        rpc_requests_query = rpc_requests_query.join(database.RPCResponseLog).filter(
+            database.RPCResponseLog.success == (success == "true")
+        )
 
     rpc_requests_database_models = (
         rpc_requests_query

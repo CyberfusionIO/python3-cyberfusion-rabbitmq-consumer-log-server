@@ -81,6 +81,14 @@ class RPCResponseLog(BaseModel):
 
     __tablename__ = "rpc_responses_logs"
 
+    __table_args__ = (
+        Index(
+            "ix_rpc_responses_logs_success_correlation_id",
+            "success",
+            "correlation_id",
+        ),
+    )
+
     correlation_id: Mapped[str] = mapped_column(
         String(length=36),
         ForeignKey("rpc_requests_logs.correlation_id", ondelete="CASCADE"),
