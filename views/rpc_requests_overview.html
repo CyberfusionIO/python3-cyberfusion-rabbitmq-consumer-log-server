@@ -75,7 +75,7 @@
                         <td>
                             {% if rpc_request.correlation_id not in rpc_responses %}
                                 &#9203; Awaiting RPC response
-                            {% elif rpc_responses[rpc_request.correlation_id].traceback %}
+                            {% elif not rpc_responses[rpc_request.correlation_id].response_payload.success %}
                                 &#10060; Error
                             {% else %}
                                 &#9989; Success

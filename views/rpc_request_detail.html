@@ -51,7 +51,7 @@
         <div class="status-block">
             {% if not rpc_response %}
                 <p class="status pending">Status: Pending &#9203;</p>
-            {% elif rpc_response.traceback %}
+            {% elif not rpc_response.response_payload.success %}
                 <p class="status error">Status: Error</p>
             {% else %}
                 <p class="status success">Status: Success</p>
