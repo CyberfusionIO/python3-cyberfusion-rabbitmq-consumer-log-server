@@ -80,5 +80,6 @@ def test_create_rpc_response(
 
     assert rpc_response_log.correlation_id == correlation_id
     assert json.loads(rpc_response_log.response_payload) == response_payload
+    assert rpc_response_log.success is response_payload["success"]
     assert rpc_response_log.traceback == traceback
     assert rpc_response_log.created_at

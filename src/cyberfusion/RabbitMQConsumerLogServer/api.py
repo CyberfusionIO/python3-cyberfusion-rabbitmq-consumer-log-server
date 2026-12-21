@@ -92,6 +92,7 @@ def log_rpc_response(
     object_ = database.RPCResponseLog(
         correlation_id=str(body.correlation_id),
         response_payload=json.dumps(body.response_payload),
+        success=body.response_payload.get("success") is True,
         traceback=body.traceback,
     )
 

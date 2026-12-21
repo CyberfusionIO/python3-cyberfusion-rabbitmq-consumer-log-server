@@ -1,4 +1,3 @@
-import json
 import pytest
 from cyberfusion.RabbitMQConsumerLogServer.database import RPCResponseLog
 from cyberfusion.RabbitMQConsumerLogServer.settings import settings
@@ -121,11 +120,7 @@ def test_get_rpc_request_detail_status(
     success: bool,
     status: str,
 ) -> None:
-    rpc_response_log = [
-        x
-        for x in rpc_response_logs
-        if json.loads(x.response_payload)["success"] is success
-    ][0]
+    rpc_response_log = [x for x in rpc_response_logs if x.success is success][0]
 
     response = test_client.get(
         "/rpc-requests/" + rpc_response_log.correlation_id,
