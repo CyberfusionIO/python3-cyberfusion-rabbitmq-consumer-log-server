@@ -78,7 +78,6 @@ def rpc_requests_overview(
         **{key: value for key, value in filters.items() if key in FILTER_COLUMNS}
     )
 
-    # Success is on RPC response, so RPC requests without one never match
     if success:
         rpc_requests_query = rpc_requests_query.join(database.RPCResponseLog).filter(
             database.RPCResponseLog.success == (success == "true")
